@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTA VI Online — Bản mô phỏng</title>
+<style>
+/* ============ THEME ============ */
+:root{
+  --bg:#08070f;
+  --bg-soft:#100e1c;
+  --panel:#131020;
+  --panel-2:#1c1830;
+  --text:#f4f1ff;
+  --muted:#a9a3c4;
+  --line:rgba(255,255,255,.12);
+  --bar:rgba(9,8,16,.92);
+  --pink:#ff2e88;
+  --purple:#8b5cf6;
+  --orange:#ff9a3d;
+  --green:#34d399;
+  --red:#ff4d6d;
+  --overlay:linear-gradient(180deg,rgba(8,7,15,.70) 0%,rgba(8,7,15,.90) 55%,rgba(8,7,15,.97) 100%);
+  --shadow:0 18px 40px rgba(0,0,0,.55);
+}
+[data-theme="light"]{
+  --bg:#efeaf8;
+  --bg-soft:#ffffff;
+  --panel:#ffffff;
+  --panel-2:#f4efff;
+  --text:#151024;
+  --muted:#6b6484;
+  --line:rgba(20,10,40,.14);
+  --bar:rgba(255,255,255,.92);
+  --overlay:linear-gradient(180deg,rgba(239,234,248,.80) 0%,rgba(239,234,248,.93) 55%,rgba(239,234,248,.98) 100%);
+  --shadow:0 16px 34px rgba(70,45,120,.18);
+}
+
+/* ============ BASE ============ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{
+  margin:0;min-height:100vh;
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--text);background:transparent;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+[hidden]{display:none !important}
+img{max-width:100%}
+
+/* background image layer */
+.bg-layer{
+  position:fixed;inset:0;z-index:-1;
+  background-image:url("https://i.ibb.co/G3PYGNrN/grand-theft-auto-vi-3840x2160-26939.jpg");
+  background-size:cover;background-position:center center;background-repeat:no-repeat;
+}
+.bg-layer::after{content:"";position:absolute;inset:0;background:var(--overlay)}
+
+/* ============ TOPBAR ============ */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px clamp(10px,2.5vw,22px);
+  background:var(--bar);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand img{height:28px;width:auto;display:block}
+.brand-txt{display:flex;flex-direction:column;line-height:1.1}
+.brand-title{font-size:13px;font-weight:800;letter-spacing:.06em}
+.brand-title em{font-style:normal;color:var(--pink)}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.05em}
+.spacer{flex:1 1 auto}
+
+.userbox{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:var(--panel-2);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px;font-size:13px;
+}
+.uname{font-weight:700;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gembox{color:var(--muted);font-size:12px;white-space:nowrap}
+.gembox b{color:var(--pink);font-size:13px}
+.premium-badge{
+  font-size:10px;font-weight:800;letter-spacing:.06em;
+  padding:3px 8px;border-radius:999px;color:#1a1030;
+  background:linear-gradient(135deg,#ffd166,#ff9a3d);
+}
+
+.clock{
+  display:flex;gap:12px;font-size:11.5px;color:var(--muted);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.clock b{color:var(--text);font-weight:700}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ============ BUTTONS ============ */
+.btn{
+  font:inherit;font-size:13px;font-weight:700;
+  padding:8px 14px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line);
+  background:var(--panel-2);color:var(--text);
+  transition:background .15s,border-color .15s,transform .08s;
+  white-space:nowrap;
+}
+.btn:hover{border-color:var(--pink)}
+.btn:active{transform:scale(.975)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--pink),var(--purple));
+  border:none;color:#fff;
+}
+.btn.ghost{background:transparent}
+.btn.block{display:block;width:100%;margin-top:12px;padding:12px}
+.btn.tiny{font-size:11px;padding:6px 10px;border-radius:8px}
+.btn.icon{padding:8px 11px;font-size:15px;line-height:1}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* ============ HOME ============ */
+.home{
+  max-width:820px;margin:0 auto;
+  padding:clamp(26px,6vw,64px) clamp(14px,4vw,26px) 70px;
+  text-align:center;
+}
+.hero-logo{
+  width:min(330px,72vw);height:auto;display:block;margin:0 auto 26px;
+  filter:drop-shadow(0 8px 22px rgba(255,46,136,.28));
+}
+.welcome{
+  font-size:clamp(19px,3.6vw,30px);font-weight:900;letter-spacing:.03em;
+  margin:0 0 20px;line-height:1.3;
+}
+.welcome span{
+  background:linear-gradient(135deg,var(--pink),var(--orange));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lead{
+  font-size:clamp(13.5px,1.9vw,15.5px);
+  color:var(--muted);line-height:1.7;
+  margin:0 auto 14px;max-width:640px;
+}
+.lead.strong{color:var(--text);font-weight:700;margin-top:22px}
+.btn-play{
+  font:inherit;font-size:clamp(15px,2.3vw,19px);
+  font-weight:900;letter-spacing:.09em;
+  padding:16px 46px;border-radius:14px;border:none;cursor:pointer;
+  color:#fff;margin-top:14px;
+  background:linear-gradient(135deg,var(--pink),var(--purple));
+  box-shadow:0 12px 28px rgba(255,46,136,.30);
+  transition:transform .1s,box-shadow .18s;
+}
+.btn-play:hover{box-shadow:0 14px 34px rgba(255,46,136,.45)}
+.btn-play:active{transform:scale(.975)}
+.note{font-size:11.5px;color:var(--muted);margin-top:26px;opacity:.8}
+
+/* ============ OVERLAYS ============ */
+.overlay{
+  position:fixed;inset:0;z-index:100;
+  display:none;align-items:center;justify-content:center;
+  padding:16px;background:rgba(4,3,10,.78);
+  overflow-y:auto;
+}
+.overlay.open{display:flex}
+
+.card{
+  width:min(560px,100%);
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:clamp(16px,3.4vw,26px);
+  box-shadow:var(--shadow);
+  max-height:calc(100vh - 32px);
+  max-height:calc(100dvh - 32px);
+  overflow-y:auto;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:14px;
+}
+.card-head h2{
+  margin:0;font-size:15px;font-weight:900;letter-spacing:.08em;
+  color:var(--pink);
+}
+.x{
+  border:none;background:var(--panel-2);color:var(--muted);
+  width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:14px;
+  flex:none;
+}
+.x:hover{color:var(--text)}
+
+/* ============ FORM ============ */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.field label{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+input[type=text],input[type=password],input[type=number]{
+  font:inherit;font-size:14px;width:100%;
+  padding:11px 13px;border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--bg-soft);color:var(--text);
+}
+input:focus{outline:none;border-color:var(--pink)}
+input::placeholder{color:var(--muted);opacity:.7}
+
+.cap-row{display:flex;gap:8px;align-items:center}
+.cap-code{
+  font-family:ui-monospace,Consolas,"Courier New",monospace;
+  font-size:19px;font-weight:800;letter-spacing:9px;
+  padding:7px 12px 7px 16px;border-radius:10px;
+  background:var(--panel-2);border:1px dashed var(--line);
+  color:var(--orange);user-select:none;text-indent:4px;
+  font-style:italic;
+}
+
+.tabs{
+  display:flex;gap:6px;background:var(--panel-2);
+  padding:5px;border-radius:12px;margin-bottom:18px;
+}
+.tabs button{
+  flex:1;padding:9px 6px;border:none;border-radius:9px;
+  background:transparent;color:var(--muted);
+  font:inherit;font-size:12.5px;font-weight:800;letter-spacing:.05em;
+  cursor:pointer;
+}
+.tabs button.active{
+  background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;
+}
+
+.auth-brand{text-align:center;margin-bottom:18px}
+.auth-brand img{height:44px;width:auto;margin:0 auto 10px;display:block}
+.auth-brand p{margin:0;font-size:12.5px;color:var(--muted)}
+
+/* ============ QUEUE ============ */
+.queue-num{
+  font-size:clamp(44px,12vw,68px);font-weight:900;line-height:1;
+  text-align:center;margin:8px 0 6px;
+  background:linear-gradient(135deg,var(--pink),var(--orange));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  font-variant-numeric:tabular-nums;
+}
+.queue-label{text-align:center;font-size:13px;color:var(--muted);margin-bottom:18px}
+.queue-tip{
+  text-align:center;font-size:13.5px;line-height:1.6;
+  background:var(--panel-2);border:1px solid var(--line);
+  border-radius:12px;padding:12px;margin-bottom:14px;
+}
+.queue-tip b{color:var(--pink)}
+
+/* ============ PACKS / TOPUP ============ */
+.rate{font-size:12.5px;color:var(--muted);margin:0 0 4px}
+.rate b{color:var(--orange)}
+.packs{
+  display:grid;gap:10px;margin:14px 0;
+  grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+}
+.pack{
+  display:flex;flex-direction:column;gap:4px;align-items:center;
+  padding:14px 8px;border-radius:13px;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel-2);
+  color:var(--text);font:inherit;
+  transition:border-color .15s,transform .08s;
+}
+.pack:hover{border-color:var(--pink)}
+.pack:active{transform:scale(.98)}
+.pack-g{font-size:15px;font-weight:900;color:var(--pink)}
+.pack-p{font-size:11.5px;color:var(--muted)}
+
+.premium-card{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px;border-radius:14px;margin:6px 0 14px;
+  border:1px solid rgba(255,154,61,.45);
+  background:linear-gradient(135deg,rgba(255,209,102,.10),rgba(255,46,136,.10));
+}
+.premium-card h3{margin:0 0 4px;font-size:13px;letter-spacing:.06em;color:var(--orange)}
+.premium-card p{margin:0;font-size:11.5px;color:var(--muted)}
+
+#qrPanel{
+  margin-top:16px;padding-top:16px;border-top:1px solid var(--line);
+  text-align:center;
+}
+#qrPanel h3{font-size:12.5px;letter-spacing:.06em;margin:0 0 12px;color:var(--muted)}
+.qr{
+  width:min(220px,64vw);height:auto;display:block;margin:0 auto 12px;
+  border-radius:12px;background:#fff;padding:8px;
+}
+.qr-info{font-size:13px;line-height:1.9;color:var(--muted)}
+.qr-info b{color:var(--text)}
+
+/* ============ LOADING / LOCKED SCREENS ============ */
+.screen{
+  position:fixed;inset:0;z-index:200;display:none;
+  align-items:center;justify-content:center;
+  padding:20px;background:var(--bg);overflow-y:auto;
+}
+.screen.open{display:flex}
+.screen-inner{width:min(560px,100%);text-align:center}
+
+.load-logo{height:52px;width:auto;margin:0 auto 26px;display:block}
+.load-title{font-size:14px;font-weight:800;letter-spacing:.14em;margin:0 0 18px;color:var(--muted)}
+.progress{
+  height:10px;border-radius:999px;overflow:hidden;
+  background:var(--panel-2);border:1px solid var(--line);
+}
+.progress > i{
+  display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--pink),var(--purple),var(--orange));
+}
+.load-pct{
+  font-size:26px;font-weight:900;margin:12px 0 4px;
+  font-variant-numeric:tabular-nums;color:var(--pink);
+}
+.load-log{font-size:12px;color:var(--muted);min-height:18px;margin-bottom:22px}
+
+.skip-box{
+  margin-top:10px;padding:14px;border-radius:14px;
+  border:1px dashed var(--line);background:var(--panel-2);
+}
+.skip-box p{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+
+.lock-icon{font-size:54px;line-height:1;margin-bottom:16px}
+.lock-title{
+  font-size:clamp(22px,5.5vw,32px);font-weight:900;letter-spacing:.06em;
+  margin:0 0 12px;color:var(--red);
+}
+.lock-sub{font-size:14px;color:var(--muted);margin:0 0 24px}
+.lock-price{font-size:12.5px;color:var(--muted);margin-top:12px}
+
+/* ============ CONFIRM ============ */
+.confirm-text{font-size:14px;line-height:1.7;color:var(--muted);margin:0 0 18px}
+.row-btns{display:flex;gap:10px}
+.row-btns .btn{flex:1}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);
+  z-index:900;
+  padding:12px 20px;border-radius:12px;
+  font-size:13px;font-weight:700;
+  background:var(--panel);color:var(--text);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  max-width:calc(100vw - 32px);
+  transition:transform .25s ease,opacity .25s ease;
+  opacity:0;pointer-events:none;
+  text-align:center;
+}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.err{border-color:var(--red);color:var(--red)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:860px){
+  .clock{order:5;flex-basis:100%;justify-content:center;padding-top:2px}
+  .spacer{flex-basis:auto}
+}
+@media (max-width:600px){
+  .brand-txt{display:none}
+  .brand img{height:24px}
+  .uname{max-width:96px}
+  .btn{font-size:12px;padding:7px 11px}
+  .userbox{padding:4px 10px;font-size:12px}
+  .home{padding-top:26px}
+  .hero-logo{width:min(260px,78vw)}
+}
+@media (max-width:400px){
+  .actions{gap:6px}
+  .btn.tiny{font-size:10px;padding:5px 8px}
+  .cap-code{font-size:17px;letter-spacing:7px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .home{padding-top:16px;padding-bottom:30px}
+  .hero-logo{width:min(200px,34vw);margin-bottom:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer" aria-hidden="true"></div>
+
+<!-- ================= TOPBAR ================= -->
+<header class="topbar">
+  <div class="brand">
+    <img src="https://i.ibb.co/yB0yLv7n/gta-vi-8k-official-logo-png-by-nekopixil-dgj92mq-pre.png" alt="GTA VI">
+    <div class="brand-txt">
+      <span class="brand-title">GTA VI <em>ONLINE</em></span>
+      <span class="brand-sub">BẢN MÔ PHỎNG</span>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="userbox">
+    <span class="uname" id="uname">—</span>
+    <span class="gembox">💎 <b id="gemCount">0</b> Gem</span>
+    <span class="premium-badge" id="premiumBadge" hidden>PREMIUM</span>
+    <button class="btn tiny" id="btnEditGem" hidden>SỬA GEM</button>
+  </div>
+
+  <div class="clock">
+    <span>🇻🇳 <b id="clockVN">--:--:--</b></span>
+    <span>🇬🇧 <b id="clockGMT">--:--:--</b></span>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="btnGift">GIFT CODE</button>
+    <button class="btn primary" id="btnTopup">NẠP GEM</button>
+    <button class="btn icon" id="btnTheme" title="Đổi chế độ sáng/tối">🌙</button>
+  </div>
+</header>
+
+<!-- ================= HOME ================= -->
+<main class="home">
+  <img class="hero-logo" src="https://i.ibb.co/yB0yLv7n/gta-vi-8k-official-logo-png-by-nekopixil-dgj92mq-pre.png" alt="GTA VI">
+  <h1 class="welcome">CHÀO MỪNG <span id="welcomeName">KHÁCH</span></h1>
+  <p class="lead">Bạn muốn chơi GTA VI mà không có PS5/XBOX? Đừng lo, với trang Web này sẽ giải quyết điều đó.</p>
+  <p class="lead">Cách hoạt động: Trò chơi chạy trên máy chủ và kết nối màn hình với thiết bị của bạn qua mạng, cực nhẹ &amp; không lo tốn dung lượng.</p>
+  <p class="lead strong">Hãy nhấn vào nút phía dưới để chơi GTA VI ngay trên trình duyệt</p>
+  <button class="btn-play" id="btnPlay">CHƠI GTA VI</button>
+  <p class="note">* Trang web chỉ mang tính mô phỏng, không chơi được thật.</p>
+</main>
+
+<!-- ================= AUTH MODAL ================= -->
+<div class="overlay open" id="authModal">
+  <div class="card">
+    <div class="auth-brand">
+      <img src="https://i.ibb.co/yB0yLv7n/gta-vi-8k-official-logo-png-by-nekopixil-dgj92mq-pre.png" alt="GTA VI">
+      <p>Đăng nhập để vào GTA VI Online</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="active" data-tab="login">ĐĂNG NHẬP</button>
+      <button type="button" data-tab="register">ĐĂNG KÝ</button>
+    </div>
+
+    <!-- LOGIN -->
+    <form id="loginForm">
+      <div class="field">
+        <label>Tên người dùng</label>
+        <input type="text" id="loginUser" placeholder="Nhập tên người dùng" autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Mật khẩu</label>
+        <input type="password" id="loginPass" placeholder="Nhập mật khẩu" autocomplete="current-password">
+      </div>
+      <div class="field">
+        <label>Xác nhận không phải Robot</label>
+        <div class="cap-row">
+          <span class="cap-code" id="capLogin">abc</span>
+          <button type="button" class="btn tiny" data-refresh="capLogin">↻ Đổi</button>
+        </div>
+        <input type="text" id="loginCap" maxlength="3" placeholder="Nhập 3 ký tự phía trên" autocomplete="off">
+      </div>
+      <button class="btn primary block" type="submit">ĐĂNG NHẬP</button>
+    </form>
+
+    <!-- REGISTER -->
+    <form id="registerForm" hidden>
+      <div class="field">
+        <label>Tên người dùng</label>
+        <input type="text" id="regUser" placeholder="Nhập tên người dùng" autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Mật khẩu</label>
+        <input type="password" id="regPass" placeholder="Nhập mật khẩu" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label>Xác nhận mật khẩu</label>
+        <input type="password" id="regPass2" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label>Xác nhận không phải Robot</label>
+        <div class="cap-row">
+          <span class="cap-code" id="capReg">xyz</span>
+          <button type="button" class="btn tiny" data-refresh="capReg">↻ Đổi</button>
+        </div>
+        <input type="text" id="regCap" maxlength="3" placeholder="Nhập 3 ký tự phía trên" autocomplete="off">
+      </div>
+      <button class="btn primary block" type="submit">ĐĂNG KÝ</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= QUEUE MODAL ================= -->
+<div class="overlay" id="queueModal" data-closable="true">
+  <div class="card">
+    <div class="card-head">
+      <h2>ĐANG TRONG HÀNG CHỜ</h2>
+      <button class="x" data-close="queueModal">✕</button>
+    </div>
+    <div class="queue-num" id="queueCount">0</div>
+    <div class="queue-label">Đang trong hàng chờ — còn <b id="queueCount2">0</b> người</div>
+    <div class="queue-tip">Bạn muốn chơi nhanh? Quy đổi <b>200 Gem</b> để vào trò chơi luôn</div>
+    <button class="btn primary block" id="btnQueuePay">QUY ĐỔI 200 GEM</button>
+    <button class="btn block ghost" data-close="queueModal">RỜI HÀNG CHỜ</button>
+  </div>
+</div>
+
+<!-- ================= CONFIRM MODAL ================= -->
+<div class="overlay" id="confirmModal" data-closable="true">
+  <div class="card" style="width:min(420px,100%)">
+    <div class="card-head"><h2 id="confirmTitle">XÁC NHẬN</h2></div>
+    <p class="confirm-text" id="confirmText">Bạn có chắc không?</p>
+    <div class="row-btns">
+      <button class="btn" data-close="confirmModal">HỦY</button>
+      <button class="btn primary" id="confirmOk">XÁC NHẬN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= GIFT CODE MODAL ================= -->
+<div class="overlay" id="giftModal" data-closable="true">
+  <div class="card" style="width:min(440px,100%)">
+    <div class="card-head">
+      <h2>GIFT CODE</h2>
+      <button class="x" data-close="giftModal">✕</button>
+    </div>
+    <p class="rate">Nhập mã quà tặng để nhận Gem miễn phí. Mỗi mã chỉ dùng được 1 lần.</p>
+    <div class="field" style="margin-top:12px">
+      <input type="text" id="giftInput" placeholder="NHẬP MÃ TẠI ĐÂY..." maxlength="12" autocomplete="off">
+    </div>
+    <button class="btn primary block" id="btnGiftOk">XÁC NHẬN</button>
+  </div>
+</div>
+
+<!-- ================= TOPUP MODAL ================= -->
+<div class="overlay" id="topupModal" data-closable="true">
+  <div class="card">
+    <div class="card-head">
+      <h2>NẠP GEM</h2>
+      <button class="x" data-close="topupModal">✕</button>
+    </div>
+    <p class="rate">Tỷ giá: <b>1 Gem = 350 VND</b></p>
+
+    <div class="packs" id="packs"></div>
+
+    <div class="premium-card">
+      <div>
+        <h3>GÓI PREMIUM</h3>
+        <p>Đặc quyền: mỗi ngày được +35 Gem</p>
+      </div>
+      <button class="btn primary" id="btnPremium">999 GEM</button>
+    </div>
+
+    <div id="qrPanel" hidden>
+      <h3>THANH TOÁN BẰNG MÃ QR NGÂN HÀNG</h3>
+      <img class="qr" src="https://i.ibb.co/tPb89dVk/QR-Rick-roll.png" alt="Mã QR ngân hàng">
+      <div class="qr-info">
+        <div>Số tiền: <b id="qrAmount">0 ₫</b></div>
+        <div>Nhận được: <b id="qrGems">+0 Gem</b></div>
+      </div>
+      <button class="btn primary block" id="btnPaid">TÔI ĐÃ CHUYỂN KHOẢN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ADMIN GEM MODAL ================= -->
+<div class="overlay" id="adminModal" data-closable="true">
+  <div class="card" style="width:min(440px,100%)">
+    <div class="card-head">
+      <h2>CHỈNH SỬA GEM (ADMIN)</h2>
+      <button class="x" data-close="adminModal">✕</button>
+    </div>
+    <div class="field">
+      <label>Số Gem trong tài khoản</label>
+      <input type="number" id="adminGemInput" min="0" step="1" value="0">
+    </div>
+    <div class="packs" style="grid-template-columns:repeat(auto-fit,minmax(84px,1fr))">
+      <button class="pack" data-quick="1000"><span class="pack-g">+1000</span></button>
+      <button class="pack" data-quick="100"><span class="pack-g">+100</span></button>
+      <button class="pack" data-quick="-100"><span class="pack-g">−100</span></button>
+      <button class="pack" data-quick="0"><span class="pack-g">= 0</span></button>
+    </div>
+    <button class="btn primary block" id="btnAdminSave">LƯU THAY ĐỔI</button>
+  </div>
+</div>
+
+<!-- ================= LOADING SCREEN ================= -->
+<div class="screen" id="loadingScreen">
+  <div class="screen-inner">
+    <img class="load-logo" src="https://i.ibb.co/yB0yLv7n/gta-vi-8k-official-logo-png-by-nekopixil-dgj92mq-pre.png" alt="GTA VI">
+    <p class="load-title">ĐANG TẢI TÀI NGUYÊN TRÒ CHƠI</p>
+    <div class="progress"><i id="loadBar"></i></div>
+    <div class="load-pct" id="loadPct">0.00%</div>
+    <div class="load-log" id="loadLog">Đang kết nối tới máy chủ...</div>
+
+    <div class="skip-box">
+      <p>Quá trình tải mất khá nhiều thời gian. Bạn có thể bỏ qua bước này.</p>
+      <button class="btn primary" id="btnSkip">BỎ QUA — 100 GEM</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LOCKED SCREEN ================= -->
+<div class="screen" id="lockedScreen">
+  <div class="screen-inner">
+    <div class="lock-icon">🔒</div>
+    <h2 class="lock-title">GAME ĐÃ BỊ KHÓA</h2>
+    <p class="lock-sub">Để chơi bạn cần mở khóa</p>
+    <button class="btn primary" id="btnUnlock" style="padding:14px 40px;font-size:15px">MỞ KHÓA — 250 GEM</button>
+    <p class="lock-price">Số Gem hiện có: <b id="lockGems">0</b> Gem</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     DỮ LIỆU & TRẠNG THÁI
+     ============================================================ */
+  var GEM_RATE = 350;              // 1 Gem = 350 VND
+  var ADMIN_NAME = "NguynKmNgc";
+  var ADMIN_PASS = "123";
+
+  var CODES = { QWERT: 100, ASDFG: 200, ZXCVB: 400 };
+
+  var users = {};
+
+  function makeUser(name, pass, gems, isAdmin){
+    return {
+      name: name,
+      password: pass,
+      gems: gems,
+      isAdmin: !!isAdmin,
+      premium: false,
+      usedCodes: {}
+    };
+  }
+
+  // Tài khoản admin duy nhất tồn tại thật trong file
+  users[ADMIN_NAME] = makeUser(ADMIN_NAME, ADMIN_PASS, 1000, true);
+
+  var state = {
+    user: null,
+    queue: 0,
+    loadingTimer: null,
+    logTimer: null,
+    confirmCb: null,
+    pendingGems: 0
+  };
+
+  /* ============================================================
+     HELPERS
+     ============================================================ */
+  function $(id){ return document.getElementById(id); }
+
+  function fmtNum(n){ return Number(n).toLocaleString("vi-VN"); }
+  function fmtVnd(n){ return fmtNum(n) + " ₫"; }
+
+  var toastTimer;
+  function toast(msg, type){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show" + (type ? " " + type : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = "toast"; }, 2700);
+  }
+
+  function openModal(id){ $(id).classList.add("open"); }
+  function closeModal(id){ $(id).classList.remove("open"); }
+
+  /* ============================================================
+     RENDER NGƯỜI DÙNG
+     ============================================================ */
+  function renderUser(){
+    var u = state.user;
+    $("uname").textContent = u ? u.name : "—";
+    $("gemCount").textContent = u ? fmtNum(u.gems) : "0";
+    $("welcomeName").textContent = u ? u.name.toUpperCase() : "KHÁCH";
+    $("btnEditGem").hidden = !(u && u.isAdmin);
+    $("premiumBadge").hidden = !(u && u.premium);
+    $("lockGems").textContent = u ? fmtNum(u.gems) : "0";
+  }
+
+  function getGems(){ return state.user ? state.user.gems : 0; }
+
+  function addGems(n){
+    if(!state.user) return;
+    state.user.gems += n;
+    renderUser();
+  }
+
+  function spendGems(n){
+    if(!state.user) return false;
+    if(state.user.gems < n) return false;
+    state.user.gems -= n;
+    renderUser();
+    return true;
+  }
+
+  /* ============================================================
+     ĐỒNG HỒ
+     ============================================================ */
+  function tickClock(){
+    var d = new Date();
+    try{
+      $("clockVN").textContent  = d.toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false });
+      $("clockGMT").textContent = d.toLocaleTimeString("en-GB", { timeZone: "UTC", hour12: false });
+    }catch(e){
+      $("clockVN").textContent = d.toTimeString().slice(0,8);
+      $("clockGMT").textContent = d.toTimeString().slice(0,8);
+    }
+  }
+  setInterval(tickClock, 1000);
+  tickClock();
+
+  /* ============================================================
+     THEME
+     ============================================================ */
+  $("btnTheme").addEventListener("click", function(){
+    var html = document.documentElement;
+    var next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    this.textContent = next === "dark" ? "🌙" : "☀️";
+  });
+
+  /* ============================================================
+     CAPTCHA
+     ============================================================ */
+  var CHARS = "abcdefghijklmnopqrstuvwxyz";
+
+  function newCaptcha(el){
+    var s = "";
+    for(var i = 0; i < 3; i++){
+      s += CHARS.charAt(Math.floor(Math.random() * CHARS.length));
+    }
+    el.textContent = s;
+    el.setAttribute("data-code", s);
+  }
+
+  newCaptcha($("capLogin"));
+  newCaptcha($("capReg"));
+
+  document.querySelectorAll("[data-refresh]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      newCaptcha($(this.getAttribute("data-refresh")));
+    });
+  });
+
+  function checkCaptcha(el, input){
+    var code = el.getAttribute("data-code");
+    var val = (input.value || "").trim().toLowerCase();
+    if(val !== code){
+      toast("Mã xác nhận không đúng. Thử lại nhé!", "err");
+      newCaptcha(el);
+      input.value = "";
+      input.focus();
+      return false;
+    }
+    return true;
+  }
+
+  /* ============================================================
+     TABS ĐĂNG NHẬP / ĐĂNG KÝ
+     ============================================================ */
+  document.querySelectorAll(".tabs button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".tabs button").forEach(function(b){
+        b.classList.toggle("active", b === btn);
+      });
+      var tab = btn.getAttribute("data-tab");
+      $("loginForm").hidden = tab !== "login";
+      $("registerForm").hidden = tab !== "register";
+    });
+  });
+
+  /* ============================================================
+     XỬ LÝ ĐĂNG NHẬP / ĐĂNG KÝ
+     ============================================================ */
+  function enterSite(name, pass){
+    var uname = (name || "").trim() || "Khách";
+    var u;
+
+    if(uname === ADMIN_NAME){
+      if(pass === ADMIN_PASS){
+        u = users[ADMIN_NAME];
+      }else{
+        // Sai mật khẩu admin -> tạo tài khoản thường cùng tên (không lưu)
+        u = makeUser(ADMIN_NAME, pass, 0, false);
+      }
+    }else{
+      u = users[uname];
+      if(!u){
+        u = makeUser(uname, pass, 0, false);
+        users[uname] = u;
+      }
+    }
+
+    state.user = u;
+    closeModal("authModal");
+    renderUser();
+    toast("Chào mừng " + u.name + " đến với GTA VI Online!", "ok");
+  }
+
+  $("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(!checkCaptcha($("capLogin"), $("loginCap"))) return;
+    enterSite($("loginUser").value, $("loginPass").value);
+  });
+
+  $("registerForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(!checkCaptcha($("capReg"), $("regCap"))) return;
+    enterSite($("regUser").value, $("regPass").value);
+  });
+
+  /* ============================================================
+     CONFIRM DIALOG
+     ============================================================ */
+  function askConfirm(title, text, okText, cb){
+    $("confirmTitle").textContent = title;
+    $("confirmText").textContent = text;
+    $("confirmOk").textContent = okText;
+    state.confirmCb = cb;
+    openModal("confirmModal");
+  }
+
+  $("confirmOk").addEventListener("click", function(){
+    var cb = state.confirmCb;
+    state.confirmCb = null;
+    closeModal("confirmModal");
+    if(typeof cb === "function") cb();
+  });
+
+  /* ============================================================
+     ĐÓNG MODAL
+     ============================================================ */
+  document.querySelectorAll("[data-close]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      closeModal(this.getAttribute("data-close"));
+    });
+  });
+
+  document.querySelectorAll('.overlay[data-closable="true"]').forEach(function(ov){
+    ov.addEventListener("click", function(e){
+      if(e.target === ov) ov.classList.remove("open");
+    });
+  });
+
+  /* ============================================================
+     HÀNG CHỜ
+     ============================================================ */
+  function startQueue(){
+    state.queue = 400 + Math.floor(Math.random() * 401); // 400 - 800
+    $("queueCount").textContent = fmtNum(state.queue);
+    $("queueCount2").textContent = fmtNum(state.queue);
+    openModal("queueModal");
+  }
+
+  $("btnPlay").addEventListener("click", function(){
+    if(!state.user){ openModal("authModal"); return; }
+    startQueue();
+  });
+
+  $("btnQueuePay").addEventListener("click", function(){
+    if(getGems() < 200){
+      toast("Bạn không đủ Gem! Cần 200 Gem để vào ngay.", "err");
+      return;
+    }
+    askConfirm(
+      "XÁC NHẬN QUY ĐỔI",
+      "Hệ thống sẽ trừ 200 Gem trong tài khoản để đưa bạn vào trò chơi ngay lập tức. Tiếp tục?",
+      "QUY ĐỔI 200 GEM",
+      function(){
+        if(spendGems(200)){
+          closeModal("queueModal");
+          toast("Đã quy đổi 200 Gem. Đang kết nối...", "ok");
+          startLoading();
+        }else{
+          toast("Không đủ Gem!", "err");
+        }
+      }
+    );
+  });
+
+  /* ============================================================
+     MÀN HÌNH LOADING
+     ============================================================ */
+  var LOAD_MSGS = [
+    "Đang kết nối tới máy chủ Rockstar...",
+    "Đang tải tài nguyên đồ họa (2.4 GB)...",
+    "Đang đồng bộ hồ sơ người chơi...",
+    "Đang tải bản đồ Vice City...",
+    "Đang khởi tạo phiên chơi...",
+    "Đang chờ phản hồi từ máy chủ..."
+  ];
+
+  function startLoading(){
+    var bar = $("loadBar");
+    var pct = $("loadPct");
+    var log = $("loadLog");
+
+    bar.style.width = "0%";
+    pct.textContent = "0.00%";
+    log.textContent = LOAD_MSGS[0];
+    openModal("loadingScreen");
+
+    clearInterval(state.loadingTimer);
+    clearInterval(state.logTimer);
+
+    var p = 0;
+    state.loadingTimer = setInterval(function(){
+      if(p < 80)       p += Math.random() * 2.6;
+      else if(p < 95)  p += Math.random() * 0.45;
+      else if(p < 99)  p += Math.random() * 0.07;
+      else             p += Math.random() * 0.008;
+      if(p > 99.99) p = 99.99;
+
+      bar.style.width = p.toFixed(2) + "%";
+      pct.textContent = p.toFixed(2) + "%";
+    }, 200);
+
+    var i = 0;
+    state.logTimer = setInterval(function(){
+      i = (i + 1) % LOAD_MSGS.length;
+      log.textContent = LOAD_MSGS[i];
+    }, 1700);
+  }
+
+  function stopLoading(){
+    clearInterval(state.loadingTimer);
+    clearInterval(state.logTimer);
+    state.loadingTimer = null;
+    state.logTimer = null;
+    closeModal("loadingScreen");
+  }
+
+  $("btnSkip").addEventListener("click", function(){
+    if(getGems() < 100){
+      toast("Bạn cần 100 Gem để bỏ qua bước tải!", "err");
+      return;
+    }
+    if(!spendGems(100)) return;
+    stopLoading();
+    toast("Đã bỏ qua bước tải (−100 Gem).", "ok");
+    setTimeout(showLocked, 400);
+  });
+
+  /* ============================================================
+     MÀN HÌNH KHÓA
+     ============================================================ */
+  function showLocked(){
+    $("lockGems").textContent = fmtNum(getGems());
+    openModal("lockedScreen");
+  }
+
+  $("btnUnlock").addEventListener("click", function(){
+    if(getGems() < 250){
+      toast("Bạn cần 250 Gem để mở khóa!", "err");
+      return;
+    }
+    if(!spendGems(250)) return;
+    closeModal("lockedScreen");
+    toast("Mở khóa thành công! Đang đưa bạn trở lại hàng chờ...", "ok");
+    setTimeout(startQueue, 800);
+  });
+
+  /* ============================================================
+     GIFT CODE
+     ============================================================ */
+  $("btnGift").addEventListener("click", function(){
+    if(!state.user){ openModal("authModal"); return; }
+    $("giftInput").value = "";
+    openModal("giftModal");
+  });
+
+  $("btnGiftOk").addEventListener("click", function(){
+    var code = ($("giftInput").value || "").trim().toUpperCase();
+    if(!code){ toast("Vui lòng nhập mã quà tặng.", "err"); return; }
+
+    if(!CODES.hasOwnProperty(code)){
+      toast("Mã quà tặng không hợp lệ!", "err");
+      return;
+    }
+    if(state.user.usedCodes[code]){
+      toast("Bạn đã sử dụng mã này rồi!", "err");
+      return;
+    }
+
+    state.user.usedCodes[code] = true;
+    addGems(CODES[code]);
+    $("giftInput").value = "";
+    toast("Nhận thành công +" + CODES[code] + " Gem từ mã " + code + "!", "ok");
+  });
+
+  $("giftInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); $("btnGiftOk").click(); }
+  });
+
+  /* ============================================================
+     NẠP GEM
+     ============================================================ */
+  var PACKS = [50, 100, 200, 500, 1000];
+
+  (function buildPacks(){
+    var wrap = $("packs");
+    PACKS.forEach(function(g){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pack";
+      b.setAttribute("data-gems", g);
+      b.innerHTML = '<span class="pack-g">' + g + ' Gem</span>' +
+                    '<span class="pack-p">' + fmtVnd(g * GEM_RATE) + '</span>';
+      b.addEventListener("click", function(){ showQR(g); });
+      wrap.appendChild(b);
+    });
+  })();
+
+  function showQR(gems){
+    state.pendingGems = gems;
+    $("qrAmount").textContent = fmtVnd(gems * GEM_RATE);
+    $("qrGems").textContent = "+" + fmtNum(gems) + " Gem";
+    $("qrPanel").hidden = false;
+    try{ $("qrPanel").scrollIntoView({ behavior: "smooth", block: "nearest" }); }catch(e){}
+  }
+
+  $("btnTopup").addEventListener("click", function(){
+    if(!state.user){ openModal("authModal"); return; }
+    $("qrPanel").hidden = true;
+    openModal("topupModal");
+  });
+
+  $("btnPaid").addEventListener("click", function(){
+    if(!state.pendingGems) return;
+    var g = state.pendingGems;
+    addGems(g);
+    state.pendingGems = 0;
+    $("qrPanel").hidden = true;
+    toast("Nạp thành công +" + fmtNum(g) + " Gem (mô phỏng).", "ok");
+  });
+
+  $("btnPremium").addEventListener("click", function(){
+    if(!state.user) return;
+    if(state.user.premium){
+      toast("Bạn đã sở hữu gói PREMIUM rồi!", "err");
+      return;
+    }
+    if(getGems() < 999){
+      toast("Bạn cần 999 Gem để mua gói PREMIUM.", "err");
+      return;
+    }
+    askConfirm(
+      "MUA GÓI PREMIUM",
+      "Trừ 999 Gem để kích hoạt gói PREMIUM? (Đặc quyền: mỗi ngày được +35 Gem — chỉ mô phỏng)",
+      "MUA NGAY",
+      function(){
+        if(spendGems(999)){
+          state.user.premium = true;
+          renderUser();
+          toast("Kích hoạt PREMIUM thành công! Đặc quyền: +35 Gem/ngày.", "ok");
+        }
+      }
+    );
+  });
+
+  /* ============================================================
+     ADMIN — CHỈNH SỬA GEM
+     ============================================================ */
+  $("btnEditGem").addEventListener("click", function(){
+    if(!state.user || !state.user.isAdmin) return;
+    $("adminGemInput").value = state.user.gems;
+    openModal("adminModal");
+  });
+
+  document.querySelectorAll("[data-quick]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var q = parseInt(this.getAttribute("data-quick"), 10);
+      var cur = parseInt($("adminGemInput").value, 10);
+      if(isNaN(cur)) cur = 0;
+      var val = (q === 0) ? 0 : cur + q;
+      if(val < 0) val = 0;
+      $("adminGemInput").value = val;
+    });
+  });
+
+  $("btnAdminSave").addEventListener("click", function(){
+    if(!state.user || !state.user.isAdmin) return;
+    var v = parseInt($("adminGemInput").value, 10);
+    if(isNaN(v) || v < 0) v = 0;
+    state.user.gems = v;
+    renderUser();
+    closeModal("adminModal");
+    toast("Đã cập nhật số Gem: " + fmtNum(v), "ok");
+  });
+
+  /* ============================================================
+     KHỞI TẠO
+     ============================================================ */
+  renderUser();
+
+})();
+</script>
+</body>
+</html>
