@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GTA VI Online — Bản mô phỏng</title>
+<title>GTA VI - CHƠI TRÊN WEBSITE</title>
 <style>
 /* ============ THEME ============ */
 :root{
@@ -381,7 +381,7 @@ input::placeholder{color:var(--muted);opacity:.7}
     <img src="https://i.ibb.co/yB0yLv7n/gta-vi-8k-official-logo-png-by-nekopixil-dgj92mq-pre.png" alt="GTA VI">
     <div class="brand-txt">
       <span class="brand-title">GTA VI <em>ONLINE</em></span>
-      <span class="brand-sub">BẢN MÔ PHỎNG</span>
+      <span class="brand-sub">WEBSITE</span>
     </div>
   </div>
 
@@ -422,7 +422,7 @@ input::placeholder{color:var(--muted);opacity:.7}
   <div class="card">
     <div class="auth-brand">
       <img src="https://i.ibb.co/yB0yLv7n/gta-vi-8k-official-logo-png-by-nekopixil-dgj92mq-pre.png" alt="GTA VI">
-      <p>Đăng nhập để vào GTA VI Online</p>
+      <p>Đăng nhập để vào GTA VI</p>
     </div>
 
     <div class="tabs">
@@ -546,7 +546,7 @@ input::placeholder{color:var(--muted);opacity:.7}
         <div>Số tiền: <b id="qrAmount">0 ₫</b></div>
         <div>Nhận được: <b id="qrGems">+0 Gem</b></div>
       </div>
-      <button class="btn primary block" id="btnPaid">TÔI ĐÃ CHUYỂN KHOẢN</button>
+      <button class="btn primary block" id="btnPaid">Đang chờ xử lý (VUI LÒNG CHUYỂN TIỀN QUA MÃ QR)</button>
     </div>
   </div>
 </div>
@@ -789,7 +789,7 @@ input::placeholder{color:var(--muted);opacity:.7}
     state.user = u;
     closeModal("authModal");
     renderUser();
-    toast("Chào mừng " + u.name + " đến với GTA VI Online!", "ok");
+    toast("Chào mừng " + u.name + " đến với GTA VI!", "ok");
   }
 
   $("loginForm").addEventListener("submit", function(e){
@@ -1026,7 +1026,7 @@ input::placeholder{color:var(--muted);opacity:.7}
     addGems(g);
     state.pendingGems = 0;
     $("qrPanel").hidden = true;
-    toast("Nạp thành công +" + fmtNum(g) + " Gem (mô phỏng).", "ok");
+    toast("Nạp thành công +" + fmtNum(g) + " Gem.", "ok");
   });
 
   $("btnPremium").addEventListener("click", function(){
